@@ -63,10 +63,28 @@ start` will work, since this project uses no special server config.
 
 ## Notes
 
-This is a front-end prototype: cart, checkout, and the AI matching chat run on
-local component state, not a real backend, database, or payment/AI API. Swap
-`lib/data.js` for real API calls (e.g. to a Supabase/Next.js API route) when
-wiring up the backend described in the product brief.
+This is a front-end prototype: the AI matching chat runs on local component
+state, not a real backend or AI API. `lib/data.js` holds mock product/
+artisan/order data standing in for a database — swap it for real API calls
+(e.g. to a Supabase/Next.js API route) when wiring up the backend described
+in the product brief.
+
+**The cart is real, not mock data.** It lives in `lib/cart-context.js` (React
+Context) and persists to the browser's `localStorage`, so it survives page
+reloads and navigation within a session:
+- Adding a product on the PDP ("Add to cart" / "Buy now") calls `addToCart`
+  and updates the shared cart everywhere — the header badge, the Cart page,
+  and Checkout all read from the same state.
+- Placing an order (`placeOrder` in checkout) snapshots the cart into
+  `lastOrder`, empties the live cart, and the Confirmation page reads that
+  snapshot — so the receipt still shows the right order even though the cart
+  itself is now empty.
+- Visiting `/checkout` or `/confirmation` with nothing in the cart / no
+  recent order shows a friendly empty state instead of breaking.
+- This is still client-only storage, not a real order system: it resets if
+  the user clears their browser data, and isn't shared across devices. Swap
+  `placeOrder` for a real API call (e.g. POST to `/api/orders`) when you add
+  a backend, and keep the same Context shape so the UI doesn't need to change.
 
 ## Keeping dependencies patched
 

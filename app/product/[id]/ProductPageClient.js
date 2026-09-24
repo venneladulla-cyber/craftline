@@ -5,9 +5,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import PageHeader from "@/components/PageHeader";
 import ProductCard from "@/components/ProductCard";
+import { useCart } from "@/lib/cart-context";
 
 export default function ProductPageClient({ product, related }) {
   const router = useRouter();
+  const { addToCart } = useCart();
   const [qty, setQty] = useState(1);
 
   return (
@@ -54,10 +56,24 @@ export default function ProductPageClient({ product, related }) {
           </div>
 
           <div className="cta-row">
-            <button className="btn primary" style={{ flex: 1 }} onClick={() => router.push("/cart")}>
+            <button
+              className="btn primary"
+              style={{ flex: 1 }}
+              onClick={() => {
+                addToCart(product, qty);
+                router.push("/cart");
+              }}
+            >
               Add to cart
             </button>
-            <button className="btn" style={{ flex: 1 }} onClick={() => router.push("/checkout")}>
+            <button
+              className="btn"
+              style={{ flex: 1 }}
+              onClick={() => {
+                addToCart(product, qty);
+                router.push("/checkout");
+              }}
+            >
               Buy now
             </button>
           </div>

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { cartItems } from "@/lib/data";
+import { useCart } from "@/lib/cart-context";
 
 function SearchIcon() {
   return (
@@ -37,7 +37,7 @@ export default function Header() {
   const router = useRouter();
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const cartCount = cartItems.reduce((sum, item) => sum + item.qty, 0);
+  const { count: cartCount } = useCart();
 
   function handleIconClick() {
     if (searchOpen) {

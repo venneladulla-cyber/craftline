@@ -1,22 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
-import { cartItems as initialCart } from "@/lib/data";
+import { useCart } from "@/lib/cart-context";
 
 export default function CartPage() {
-  const [cart, setCart] = useState(initialCart);
-
-  function updateQty(id, delta) {
-    setCart((items) =>
-      items.map((item) => (item.id === id ? { ...item, qty: Math.max(1, item.qty + delta) } : item))
-    );
-  }
-
-  function removeItem(id) {
-    setCart((items) => items.filter((item) => item.id !== id));
-  }
+  const { cart, hydrated, updateQty, removeFromCart } = useCart();
 
   const byVendor = useMemo(() => {
     const groups = {};
@@ -46,7 +36,7 @@ export default function CartPage() {
               <div className="cart-vendor">Sold by {vendor}</div>
               {items.map((item) => (
                 <div key={item.id} className="cart-line">
-                  <div className="ph-img" />
+                  <div className="ph-img" style={{ background: item.gradient }} />
                   <div>
                     <div className="t">{item.name}</div>
                     <div className="s">{item.variant}</div>
@@ -57,14 +47,18 @@ export default function CartPage() {
                     <button onClick={() => updateQty(item.id, 1)}>+</button>
                   </div>
                   <div>₹{(item.price * item.qty).toLocaleString("en-IN")}</div>
-                  <button className="remove-link" onClick={() => removeItem(item.id)}>
+                  <button className="remove-link" onClick={() => removeFromCart(item.id)}>
                     Remove
                   </button>
                 </div>
               ))}
             </div>
           ))}
-          {cart.length === 0 && <p className="label">Your cart is empty.</p>}
+          {hydrated && cart.length === 0 && (
+            <p className="label">
+              Your cart is empty. <Link href="/shop">Browse the shop</Link> to add something.
+            </p>
+          )}
         </div>
 
         <div className="summary-box">
@@ -91,7 +85,11 @@ export default function CartPage() {
             <div>Estimated total</div>
             <div>₹{total.toLocaleString("en-IN")}</div>
           </div>
-          <Link href="/checkout" className="btn primary block" style={{ marginTop: 10 }}>
+          <Link
+            href={cart.length ? "/checkout" : "#"}
+            className="btn primary block"
+            style={{ marginTop: 10, opacity: cart.length ? 1 : 0.5, pointerEvents: cart.length ? "auto" : "none" }}
+          >
             Proceed to checkout
           </Link>
           <Link href="/" className="btn block" style={{ marginTop: 8 }}>

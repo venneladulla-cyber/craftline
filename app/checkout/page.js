@@ -1,20 +1,42 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { cartItems } from "@/lib/data";
+import { useCart } from "@/lib/cart-context";
 
 const paymentOptions = ["UPI", "Cash on Delivery"];
 
 export default function CheckoutPage() {
   const router = useRouter();
+  const { cart, hydrated, placeOrder } = useCart();
   const [step, setStep] = useState(1);
   const [payment, setPayment] = useState("UPI");
 
-  const subtotal = cartItems.reduce((sum, item) => sum + item.price * item.qty, 0);
-  const shipping = 100;
-  const impact = 175;
+  const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+  const shipping = cart.length ? 100 : 0;
+  const impact = Math.round(subtotal * 0.05);
   const total = subtotal + shipping + impact;
+
+  function handlePlaceOrder() {
+    placeOrder({ subtotal, shipping, impact, total, payment });
+    router.push("/confirmation");
+  }
+
+  if (hydrated && cart.length === 0) {
+    return (
+      <div className="page-frame">
+        <div style={{ padding: 40, textAlign: "center" }}>
+          <p className="label" style={{ marginBottom: 14 }}>
+            Your cart is empty — there&apos;s nothing to check out yet.
+          </p>
+          <Link href="/shop" className="btn primary">
+            Browse the shop
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="page-frame">
@@ -167,7 +189,7 @@ export default function CheckoutPage() {
                 <div className="label" style={{ marginBottom: 8 }}>
                   Items
                 </div>
-                {cartItems.map((item) => (
+                {cart.map((item) => (
                   <div key={item.id} className="mini-line">
                     <div>
                       {item.name} × {item.qty}
@@ -177,7 +199,7 @@ export default function CheckoutPage() {
                 ))}
               </div>
 
-              <button className="btn primary" style={{ width: 200 }} onClick={() => router.push("/confirmation")}>
+              <button className="btn primary" style={{ width: 200 }} onClick={handlePlaceOrder}>
                 Place order
               </button>
             </div>
@@ -188,7 +210,7 @@ export default function CheckoutPage() {
           <div className="label" style={{ marginBottom: 10 }}>
             In your order
           </div>
-          {cartItems.map((item) => (
+          {cart.map((item) => (
             <div key={item.id} className="mini-line">
               <div>
                 {item.name} × {item.qty}
