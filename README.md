@@ -86,19 +86,19 @@ it runs Next.js 16.3.5 with 0 known vulnerabilities.
 
 ### Payment methods
 
-Checkout supports **UPI** and **Cash on Delivery**. The UPI option currently
-shows a dashed placeholder box where your real UPI QR code image goes. To
-wire in the real code:
+Checkout supports **UPI** and **Cash on Delivery**. The UPI option shows a
+QR code at `public/upi-qr.png` — right now this is a **sample placeholder**
+encoding a fake UPI ID (`craftline@upi`), just so something real and
+scannable renders instead of a gray box. Swap in your actual merchant QR
+before going live:
 
-1. Save your UPI QR code image as `public/upi-qr.png` (or `.jpg`/`.svg`).
-2. In `app/checkout/page.js`, replace the dashed placeholder `<div>` (search
-   for `QR code goes here`) with:
-   ```jsx
-   <img src="/upi-qr.png" alt="UPI QR code" style={{ width: 96, height: 96, borderRadius: 8 }} />
-   ```
-3. The "UPI transaction / reference ID" field is a plain text input for now —
-   for real payment confirmation you'd verify this against your UPI provider's
-   webhook/API rather than trusting user input directly.
+1. Get your real UPI QR code image from your bank or payment provider.
+2. Replace `public/upi-qr.png` with it (same filename, or update the `src`
+   in `app/checkout/page.js` if you rename it).
+
+There's no reference-ID field — the customer just scans and pays. If you
+later need to confirm payment server-side, that's done by verifying against
+your UPI provider's webhook/API, not by trusting a user-entered ID.
 
 Cash on Delivery has no extra fields — it just shows a short note to the
 customer at checkout.

@@ -89,40 +89,27 @@ export default function CheckoutPage() {
                     borderColor: "var(--indigo)",
                   }}
                 >
-                  <div
+                  <img
+                    src="/upi-qr.png"
+                    alt="UPI QR code"
                     style={{
                       width: 96,
                       height: 96,
                       flex: "none",
-                      border: "2px dashed var(--line-strong)",
                       borderRadius: 8,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
                       background: "#fff",
-                      fontSize: 10,
-                      color: "var(--muted)",
-                      textAlign: "center",
-                      padding: 6,
+                      padding: 4,
+                      border: "1px solid var(--line)",
                     }}
-                  >
-                    QR code goes here
-                  </div>
+                  />
                   <div style={{ flex: "1 1 180px", minWidth: 0 }}>
                     <div style={{ fontSize: 12.5, fontWeight: 600, color: "var(--indigo-dark)" }}>
                       Scan to pay with any UPI app
                     </div>
                     <div className="label" style={{ marginTop: 4, lineHeight: 1.6 }}>
-                      Open Google Pay, PhonePe, or Paytm and scan the code to complete payment, then enter the
-                      reference ID below.
+                      Open Google Pay, PhonePe, or Paytm and scan the code to complete payment.
                     </div>
                   </div>
-                </div>
-              )}
-
-              {payment === "UPI" && (
-                <div className="form-grid" style={{ marginTop: 14 }}>
-                  <input className="f full" placeholder="UPI transaction / reference ID" />
                 </div>
               )}
 
