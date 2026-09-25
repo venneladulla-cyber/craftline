@@ -3,6 +3,7 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import AIFab from "@/components/AIFab";
 import { CartProvider } from "@/lib/cart-context";
+import { AuthProvider } from "@/lib/auth-context";
 
 export const metadata = {
   title: "Craftline — Handmade goods, and the hands that made them",
@@ -22,12 +23,14 @@ export default function RootLayout({ children }) {
         />
       </head>
       <body>
-        <CartProvider>
-          <Header />
-          <main className="stage">{children}</main>
-          <Footer />
-          <AIFab />
-        </CartProvider>
+        <AuthProvider>
+          <CartProvider>
+            <Header />
+            <main className="stage">{children}</main>
+            <Footer />
+            <AIFab />
+          </CartProvider>
+        </AuthProvider>
       </body>
     </html>
   );

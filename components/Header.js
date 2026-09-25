@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useCart } from "@/lib/cart-context";
+import { useAuth } from "@/lib/auth-context";
 
 function SearchIcon() {
   return (
@@ -38,6 +39,7 @@ export default function Header() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const { count: cartCount } = useCart();
+  const { currentUser } = useAuth();
 
   function handleIconClick() {
     if (searchOpen) {
@@ -62,7 +64,12 @@ export default function Header() {
           <button className="icon-btn" onClick={handleIconClick} title="Search" aria-label="Search">
             <SearchIcon />
           </button>
-          <Link href="/login" className="icon-btn" title="Account" aria-label="Account">
+          <Link
+            href={currentUser ? "/account" : "/login"}
+            className="icon-btn"
+            title={currentUser ? `Signed in as ${currentUser.firstName}` : "Account"}
+            aria-label="Account"
+          >
             <AccountIcon />
           </Link>
           <Link href="/cart" className="icon-btn" title="Cart" aria-label="Cart">
