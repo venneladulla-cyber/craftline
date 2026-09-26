@@ -21,10 +21,11 @@ Once you've tested locally, the easiest path for a Next.js app is **Vercel**
 2. Go to [vercel.com](https://vercel.com), sign in with GitHub, click
    **Add New → Project**, and select your repo.
 3. Vercel auto-detects Next.js — before clicking Deploy, expand
-   **Environment Variables** and add the same two values from your
-   `.env.local` (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`).
-   Without these, login/signup will show the "Supabase isn't configured"
-   message on the live site. Then click **Deploy**.
+   **Environment Variables** and add all three values from your
+   `.env.local` (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`,
+   `RESEND_API_KEY`). Without the first two, login/signup shows "Supabase
+   isn't configured"; without the third, the contact form shows a sending
+   error. Then click **Deploy**.
 4. You'll get a live `https://your-project.vercel.app` URL a minute or two
    later. Every future push to your main branch auto-redeploys it.
 
@@ -113,26 +114,32 @@ compared in plain text by this app.
    files on startup.
 5. By default, Supabase requires email confirmation before a new account can
    sign in (it emails a confirmation link). For faster local testing, you can
-   turn this off: in your Supabase project, go to **Authentication →
-   Providers → Email** and toggle off "Confirm email". Leave it **on** for
+   turn this off: go to **Authentication → Sign In / Providers**, scroll to
+   **User Signups**, and toggle off "Confirm email". Leave it **on** for
    anything resembling production.
+6. **Run the table setup SQL**: open your project's **SQL Editor** (left
+   sidebar) → **New query**, paste in the entire contents of
+   `supabase/schema.sql` from this project, and click **Run**. This creates
+   the `orders`, `addresses`, `products`, and `artisans` tables (with Row
+   Level Security so users can only ever see their own orders/addresses),
+   and seeds the product catalog so the shop isn't empty on first run.
 
-That's it — no table setup needed. Supabase's built-in `auth.users` table
-handles accounts automatically; first/last name and role ("customer" or
-"artisan") are stored in each user's metadata.
+That's it. Supabase's built-in `auth.users` table handles accounts
+automatically (first/last name, phone, and role live in each user's
+metadata); the SQL above adds the rest of the schema this app needs.
 
 ### How it works
 
 - `lib/supabase-client.js` creates the Supabase client from your env vars.
-  If they're missing, the app doesn't crash — every sign-in/sign-up attempt
+  If they're missing, the app doesn't crash — every Supabase-backed action
   shows a clear "Supabase isn't configured yet" message instead.
 - `lib/auth-context.js` wraps `supabase.auth.signUp`, `signInWithPassword`,
   and `signOut`, and listens for session changes so `currentUser` stays in
   sync everywhere (including across browser tabs).
-- **Create account** asks for first name, last name, email, and password,
-  validates them client-side (password 6+ characters), and lets Supabase
-  handle uniqueness — signing up with an already-registered email returns a
-  clear error.
+- **Create account** asks for first name, last name, phone number, email,
+  and password — all required, validated client-side (password 6+
+  characters, phone format checked) — and lets Supabase handle email
+  uniqueness, returning a clear error on an already-registered email.
 - **Sign in** only succeeds on a real email + password match; anything else
   shows "Invalid email or password."
 - The header's account icon reflects real session state (`/account` when
@@ -140,6 +147,27 @@ handles accounts automatically; first/last name and role ("customer" or
   visitors to `/login`, and `/logout` calls `supabase.auth.signOut()`.
 - Signing up or in as "I'm an artisan" routes to `/dashboard`; "I'm a
   customer" routes to `/`.
+- **Checkout requires an account** (orders are tied to a `user_id`), and all
+  shipping fields are required — trying to continue with any left blank
+  shows an inline error under that field instead of silently proceeding.
+- **Orders and addresses are real, per-user database rows**, not mock data.
+  `lib/orders.js` wraps them:
+  - Placing an order inserts a row into `orders` (items, totals, payment
+    method, shipping address, tied to `user_id`) and a row into `addresses`
+    (so it shows up under Saved Addresses next time), then clears the cart
+    and takes you to `/confirmation?order=<id>`, which fetches that exact
+    order back from Supabase.
+  - `/account`'s **Order History** tab fetches only the signed-in user's
+    orders — Row Level Security enforces this server-side too, so even a
+    tampered client-side request can't return another user's orders.
+  - **Saved Addresses** likewise fetches only that user's saved addresses.
+- **The product catalog is real data too** — `lib/catalog.js` fetches
+  products and artisan profiles from the `products`/`artisans` tables
+  (public read access, no login needed) instead of a hardcoded array. Home,
+  Shop, Search, the AI match chat, the Artisan page, and the PDP all pull
+  from here now. Categories, craft-page process descriptions, and other
+  page copy remain plain static content in `lib/data.js` — genuinely static
+  text doesn't need a database table.
 - Free-tier limits: Supabase's free plan allows up to 50,000 monthly active
   users and pauses the project after a week of no API requests (it wakes
   back up automatically on the next request, just a few seconds slower) —
@@ -160,6 +188,43 @@ your Next.js major version first (`npm install next@<patched-version>`)
 before reaching for `npm audit fix --force`, since that can jump major
 versions and introduce breaking changes. As of this project's last update,
 it runs Next.js 16.3.5 with 0 known vulnerabilities.
+
+### Contact form
+
+"Send message" on `/contact` now sends a real email server-side via
+[Resend](https://resend.com), landing in `craftlinehaven@gmail.com` — no
+mail app needs to open, nothing for the visitor to do but submit the form.
+
+**Set it up (~3 minutes):**
+
+1. Go to [resend.com](https://resend.com) and sign up **using
+   `craftlinehaven@gmail.com`** as the account email. This matters: without
+   a verified custom domain, Resend's free tier only lets you send to the
+   address you signed up with. Signing up with the same address the form
+   sends to sidesteps needing a domain entirely.
+2. In Resend, go to **API Keys** → **Create API Key** (default permissions
+   are fine). Copy it.
+3. In `.env.local`, set:
+   ```
+   RESEND_API_KEY=your-resend-api-key
+   ```
+   (No `NEXT_PUBLIC_` prefix — this one must stay server-only.)
+4. Restart `npm run dev`.
+5. Test it: submit the contact form, then check the `craftlinehaven@gmail.com`
+   inbox (and spam folder — Resend's shared test sender can land there
+   until you verify your own domain later).
+
+**How it works:** `app/api/contact/route.js` is a Next.js Route Handler —
+server-only code the browser never sees, which is exactly where an API key
+like this belongs. It receives the form fields, calls Resend's API, and
+returns success/failure to the page, which shows a real error message if
+sending fails (e.g. `RESEND_API_KEY` missing) instead of silently pretending
+it worked.
+
+**Free tier limits:** 3,000 emails/month, 100/day — more than enough here.
+Emails send from Resend's shared address (`onboarding@resend.dev`) until you
+verify your own domain in Resend, which also improves deliverability (less
+likely to land in spam) — optional, not required for this to work.
 
 ### Payment methods
 

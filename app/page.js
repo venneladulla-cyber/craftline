@@ -1,14 +1,22 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
 import ProductCard from "@/components/ProductCard";
-import { categories, categoryContent, products, impactStats } from "@/lib/data";
+import { categories, categoryContent, impactStats } from "@/lib/data";
+import { fetchProducts } from "@/lib/catalog";
 
 export default function HomePage() {
   const [activeCategory, setActiveCategory] = useState(null);
+  const [products, setProducts] = useState([]);
   const content = activeCategory ? categoryContent[activeCategory] : null;
+
+  useEffect(() => {
+    fetchProducts().then((result) => {
+      if (result.success) setProducts(result.products);
+    });
+  }, []);
 
   return (
     <div className="page-frame">

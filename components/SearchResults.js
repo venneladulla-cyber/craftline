@@ -1,13 +1,21 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import PageHeader from "@/components/PageHeader";
 import ProductCard from "@/components/ProductCard";
-import { products } from "@/lib/data";
+import { fetchProducts } from "@/lib/catalog";
 
 export default function SearchResults() {
   const params = useSearchParams();
   const q = params.get("q") || "";
+  const [products, setProducts] = useState([]);
+
+  useEffect(() => {
+    fetchProducts().then((result) => {
+      if (result.success) setProducts(result.products);
+    });
+  }, []);
 
   return (
     <div className="page-frame">

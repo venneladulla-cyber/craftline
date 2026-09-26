@@ -1,12 +1,22 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import PageHeader from "@/components/PageHeader";
 import ProductCard from "@/components/ProductCard";
-import { products, categories } from "@/lib/data";
+import { categories } from "@/lib/data";
+import { fetchProducts } from "@/lib/catalog";
 
 export default function ShopPage() {
   const [selected, setSelected] = useState([]); // empty = "All"
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchProducts().then((result) => {
+      if (result.success) setProducts(result.products);
+      setLoading(false);
+    });
+  }, []);
 
   function toggleCategory(cat) {
     setSelected((prev) => (prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat]));
@@ -14,7 +24,7 @@ export default function ShopPage() {
 
   const filtered = useMemo(
     () => (selected.length === 0 ? products : products.filter((p) => selected.includes(p.category))),
-    [selected]
+    [selected, products]
   );
 
   const resultLabel =
@@ -51,7 +61,8 @@ export default function ShopPage() {
             <ProductCard key={p.id} product={p} />
           ))}
         </div>
-        {filtered.length === 0 && <p className="label">No products match that combination yet.</p>}
+        {loading && <p className="label">Loading products…</p>}
+        {!loading && filtered.length === 0 && <p className="label">No products match that combination yet.</p>}
         <div className="pager">
           <span className="active">1</span>
           <span>2</span>

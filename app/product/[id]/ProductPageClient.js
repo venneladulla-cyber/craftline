@@ -1,16 +1,45 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import PageHeader from "@/components/PageHeader";
 import ProductCard from "@/components/ProductCard";
 import { useCart } from "@/lib/cart-context";
+import { useAuth } from "@/lib/auth-context";
+import { addToWishlist, removeFromWishlist, fetchWishlistProductIds } from "@/lib/wishlist";
 
 export default function ProductPageClient({ product, related }) {
   const router = useRouter();
   const { addToCart } = useCart();
+  const { currentUser } = useAuth();
   const [qty, setQty] = useState(1);
+  const [saved, setSaved] = useState(false);
+  const [savingWishlist, setSavingWishlist] = useState(false);
+
+  useEffect(() => {
+    if (!currentUser) {
+      setSaved(false);
+      return;
+    }
+    fetchWishlistProductIds(currentUser.id).then((ids) => setSaved(ids.has(product.id)));
+  }, [currentUser, product.id]);
+
+  async function handleToggleWishlist() {
+    if (!currentUser) {
+      router.push("/login");
+      return;
+    }
+    setSavingWishlist(true);
+    if (saved) {
+      await removeFromWishlist(currentUser.id, product.id);
+      setSaved(false);
+    } else {
+      await addToWishlist(currentUser.id, product.id);
+      setSaved(true);
+    }
+    setSavingWishlist(false);
+  }
 
   return (
     <div className="page-frame">
@@ -75,6 +104,23 @@ export default function ProductPageClient({ product, related }) {
               }}
             >
               Buy now
+            </button>
+            <button
+              className="btn"
+              style={{
+                flex: "none",
+                width: 44,
+                padding: 0,
+                opacity: savingWishlist ? 0.6 : 1,
+                borderColor: saved ? "var(--clay)" : undefined,
+                color: saved ? "var(--clay)" : undefined,
+              }}
+              disabled={savingWishlist}
+              onClick={handleToggleWishlist}
+              title={saved ? "Remove from wishlist" : "Save to wishlist"}
+              aria-label={saved ? "Remove from wishlist" : "Save to wishlist"}
+            >
+              {saved ? "♥" : "♡"}
             </button>
           </div>
 

@@ -1,14 +1,28 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import PageHeader from "@/components/PageHeader";
 import ProductCard from "@/components/ProductCard";
-import { artisan, products } from "@/lib/data";
+import { fetchArtisan, fetchProducts } from "@/lib/catalog";
 
 const tabs = ["Products", "About", "Process & materials", "Reviews"];
+const ARTISAN_SLUG = "knot-and-thread";
 
 export default function ArtisanPage() {
   const [tab, setTab] = useState("Products");
+  const [artisan, setArtisan] = useState(null);
+  const [products, setProducts] = useState([]);
+
+  useEffect(() => {
+    fetchArtisan(ARTISAN_SLUG).then((result) => {
+      if (result.success) setArtisan(result.artisan);
+    });
+    fetchProducts().then((result) => {
+      if (result.success) setProducts(result.products.filter((p) => p.artisanSlug === ARTISAN_SLUG));
+    });
+  }, []);
+
+  if (!artisan) return null;
 
   return (
     <div className="page-frame">

@@ -12,6 +12,7 @@ export default function LoginPage() {
   const [role, setRole] = useState("customer"); // customer | artisan
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
+  const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -27,7 +28,7 @@ export default function LoginPage() {
     const result =
       mode === "signin"
         ? await signIn({ email, password })
-        : await signUp({ firstName, lastName, email, password, role });
+        : await signUp({ firstName, lastName, phone, email, password, role });
 
     setSubmitting(false);
 
@@ -95,11 +96,22 @@ export default function LoginPage() {
               <div className="form-grid" style={{ marginBottom: 0 }}>
                 <div className="auth-field" style={{ marginBottom: 13 }}>
                   <span className="form-label">First name</span>
-                  <input className="f" value={firstName} onChange={(e) => setFirstName(e.target.value)} placeholder="Vennela" />
+                  <input className="f" required value={firstName} onChange={(e) => setFirstName(e.target.value)} placeholder="Vennela" />
                 </div>
                 <div className="auth-field" style={{ marginBottom: 13 }}>
                   <span className="form-label">Last name</span>
-                  <input className="f" value={lastName} onChange={(e) => setLastName(e.target.value)} placeholder="Dulla" />
+                  <input className="f" required value={lastName} onChange={(e) => setLastName(e.target.value)} placeholder="Dulla" />
+                </div>
+                <div className="auth-field full" style={{ marginBottom: 13, gridColumn: "1 / -1" }}>
+                  <span className="form-label">Phone number</span>
+                  <input
+                    className="f"
+                    type="tel"
+                    required
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="+91 98765 43210"
+                  />
                 </div>
               </div>
             )}
@@ -109,6 +121,7 @@ export default function LoginPage() {
               <input
                 className="f"
                 type="email"
+                required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
@@ -119,6 +132,7 @@ export default function LoginPage() {
               <input
                 className="f"
                 type="password"
+                required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"

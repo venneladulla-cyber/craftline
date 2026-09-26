@@ -1,9 +1,9 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import PageHeader from "@/components/PageHeader";
-import { products } from "@/lib/data";
+import { fetchProducts } from "@/lib/catalog";
 
 const suggestions = [
   "Housewarming gift under ₹2000, earthy tones",
@@ -11,13 +11,14 @@ const suggestions = [
   "Pottery for a new apartment",
 ];
 
-function pickRandomProducts(n) {
-  const shuffled = [...products].sort(() => Math.random() - 0.5);
+function pickRandomProducts(pool, n) {
+  const shuffled = [...pool].sort(() => Math.random() - 0.5);
   return shuffled.slice(0, n);
 }
 
 export default function AIMatchPage() {
   const router = useRouter();
+  const [products, setProducts] = useState([]);
   const [messages, setMessages] = useState([
     {
       role: "bot",
@@ -27,6 +28,12 @@ export default function AIMatchPage() {
   const [input, setInput] = useState("");
   const [typing, setTyping] = useState(false);
   const scrollRef = useRef(null);
+
+  useEffect(() => {
+    fetchProducts().then((result) => {
+      if (result.success) setProducts(result.products);
+    });
+  }, []);
 
   function scrollToBottom() {
     requestAnimationFrame(() => {
@@ -43,7 +50,7 @@ export default function AIMatchPage() {
     scrollToBottom();
 
     setTimeout(() => {
-      const picks = pickRandomProducts(3);
+      const picks = pickRandomProducts(products, 3);
       setMessages((m) => [
         ...m,
         {
