@@ -1,9 +1,10 @@
 import Link from "next/link";
+import ProductImage from "@/components/ProductImage";
 
 export default function ProductCard({ product }) {
   return (
     <Link href={`/product/${product.id}`} className="p-card">
-      <div className="ph-img" style={{ background: product.gradient }} />
+      <ProductImage className="ph-img" src={product.imageUrl} gradient={product.gradient} alt={product.name} />
       <div className="meta">
         <div className="t">{product.name}</div>
         <div className="s">by {product.artisan}</div>

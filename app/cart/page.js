@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
+import ProductImage from "@/components/ProductImage";
 import { useCart } from "@/lib/cart-context";
 
 export default function CartPage() {
@@ -36,7 +37,7 @@ export default function CartPage() {
               <div className="cart-vendor">Sold by {vendor}</div>
               {items.map((item) => (
                 <div key={item.id} className="cart-line">
-                  <div className="ph-img" style={{ background: item.gradient }} />
+                  <ProductImage className="ph-img" src={item.imageUrl} gradient={item.gradient} alt={item.name} />
                   <div>
                     <div className="t">{item.name}</div>
                     <div className="s">{item.variant}</div>

@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import PageHeader from "@/components/PageHeader";
 import ProductCard from "@/components/ProductCard";
+import ProductImage from "@/components/ProductImage";
+import { categorySlug } from "@/lib/data";
 import { useCart } from "@/lib/cart-context";
 import { useAuth } from "@/lib/auth-context";
 import { addToWishlist, removeFromWishlist, fetchWishlistProductIds } from "@/lib/wishlist";
@@ -14,6 +16,12 @@ export default function ProductPageClient({ product, related }) {
   const { addToCart } = useCart();
   const { currentUser } = useAuth();
   const [qty, setQty] = useState(1);
+  const [activeImage, setActiveImage] = useState(0);
+
+  // main image first, then the extra gallery images
+  const images = [product.imageUrl, ...product.gallery].filter(Boolean);
+  const inStock = product.stockCount > 0;
+  const maxQty = Math.max(1, product.stockCount);
   const [saved, setSaved] = useState(false);
   const [savingWishlist, setSavingWishlist] = useState(false);
 
@@ -48,46 +56,82 @@ export default function ProductPageClient({ product, related }) {
         crumbs={[
           { label: "Home", href: "/" },
           { label: "Shop", href: "/shop" },
-          { label: "Crochet", href: "/shop" },
+          { label: product.category, href: "/shop" },
           { label: product.name },
         ]}
       />
 
       <div className="pdp-wrap">
         <div className="pdp-gallery">
-          <div className="ph-img main" style={{ background: product.gradient }} />
-          <div className="pdp-thumbs">
-            {[0, 1, 2, 3].map((i) => (
-              <div key={i} className="ph-img" style={{ background: product.gradient }} />
-            ))}
-          </div>
+          <ProductImage
+            className="ph-img main"
+            src={images[activeImage]}
+            gradient={product.gradient}
+            alt={product.name}
+          />
+          {images.length > 1 && (
+            <div className="pdp-thumbs">
+              {images.map((src, i) => (
+                <button
+                  key={src}
+                  type="button"
+                  onClick={() => setActiveImage(i)}
+                  aria-label={`Show image ${i + 1} of ${images.length}`}
+                  className={`pdp-thumb${i === activeImage ? " active" : ""}`}
+                >
+                  <ProductImage className="ph-img" src={src} gradient={product.gradient} alt="" />
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="pdp-info">
-          <div className="breadcrumb">Shop / Crochet / {product.name}</div>
+          <div className="breadcrumb">Shop / {product.category} / {product.name}</div>
           <h1>{product.name}</h1>
           <Link href="/artisan" className="artisan-link">
             by <b>{product.artisan}</b> — view artisan profile →
           </Link>
           <div className="pdp-price">₹{product.price.toLocaleString("en-IN")}</div>
-          <div className="desc">
-            Placeholder product description: materials used, dimensions, care instructions, and estimated
-            production time. Real copy will describe the story behind this specific piece.
-          </div>
+          <div className="desc">{product.description}</div>
+
+          {(product.materials || product.productionTime) && (
+            <dl className="pdp-details">
+              {product.materials && (
+                <>
+                  <dt>Materials</dt>
+                  <dd>{product.materials}</dd>
+                </>
+              )}
+              {product.productionTime && (
+                <>
+                  <dt>Made in</dt>
+                  <dd>{product.productionTime}</dd>
+                </>
+              )}
+            </dl>
+          )}
 
           <div className="qty-row">
             <div className="qty-box">
               <button onClick={() => setQty((q) => Math.max(1, q - 1))}>−</button>
               <span>{qty}</span>
-              <button onClick={() => setQty((q) => q + 1)}>+</button>
+              <button onClick={() => setQty((q) => Math.min(maxQty, q + 1))}>+</button>
             </div>
-            <span className="label">3 in stock — ready to ship</span>
+            <span className="label" style={{ color: inStock ? undefined : "#B3261E" }}>
+              {!inStock
+                ? "Currently out of stock"
+                : product.stockCount <= 5
+                ? `Only ${product.stockCount} left — ready to ship`
+                : `${product.stockCount} in stock — ready to ship`}
+            </span>
           </div>
 
           <div className="cta-row">
             <button
               className="btn primary"
-              style={{ flex: 1 }}
+              style={{ flex: 1, opacity: inStock ? 1 : 0.5 }}
+              disabled={!inStock}
               onClick={() => {
                 addToCart(product, qty);
                 router.push("/cart");
@@ -97,7 +141,8 @@ export default function ProductPageClient({ product, related }) {
             </button>
             <button
               className="btn"
-              style={{ flex: 1 }}
+              style={{ flex: 1, opacity: inStock ? 1 : 0.5 }}
+              disabled={!inStock}
               onClick={() => {
                 addToCart(product, qty);
                 router.push("/checkout");
@@ -129,14 +174,12 @@ export default function ProductPageClient({ product, related }) {
             checkout.
           </div>
 
-          <Link href="/craft/crochet" className="craft-panel">
+          <Link href={`/craft/${categorySlug(product.category)}`} className="craft-panel">
             <div className="ph-img" />
             <div>
-              <div className="t">Understand the Craft: Crochet</div>
+              <div className="t">Understand the Craft: {product.category}</div>
               <div className="s">
-                Learn about the materials, technique, and ~14 hours of work behind this piece. Includes process
-                photos and a short video.
-              </div>
+                Learn about the materials, technique, and time that go into pieces like this one. Includes process steps and what to look for.</div>
             </div>
           </Link>
         </div>

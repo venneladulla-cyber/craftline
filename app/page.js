@@ -10,11 +10,13 @@ import { fetchProducts } from "@/lib/catalog";
 export default function HomePage() {
   const [activeCategory, setActiveCategory] = useState(null);
   const [products, setProducts] = useState([]);
+  const [loadError, setLoadError] = useState("");
   const content = activeCategory ? categoryContent[activeCategory] : null;
 
   useEffect(() => {
     fetchProducts().then((result) => {
       if (result.success) setProducts(result.products);
+      else setLoadError(result.error);
     });
   }, []);
 
@@ -70,6 +72,11 @@ export default function HomePage() {
           <ProductCard key={p.id} product={p} />
         ))}
       </div>
+      {loadError && (
+        <p className="label" style={{ color: "#B3261E", padding: "0 22px 22px" }}>
+          Couldn&apos;t load products: {loadError}
+        </p>
+      )}
 
       <div className="section-h">
         <h2>Our impact so far</h2>

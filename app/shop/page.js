@@ -10,10 +10,12 @@ export default function ShopPage() {
   const [selected, setSelected] = useState([]); // empty = "All"
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
 
   useEffect(() => {
     fetchProducts().then((result) => {
       if (result.success) setProducts(result.products);
+      else setLoadError(result.error);
       setLoading(false);
     });
   }, []);
@@ -62,7 +64,15 @@ export default function ShopPage() {
           ))}
         </div>
         {loading && <p className="label">Loading products…</p>}
-        {!loading && filtered.length === 0 && <p className="label">No products match that combination yet.</p>}
+        {loadError && (
+          <p className="label" style={{ color: "#B3261E" }}>
+            Couldn&apos;t load products: {loadError}. Check that you&apos;ve run supabase/schema.sql and that
+            .env.local points at the right project.
+          </p>
+        )}
+        {!loading && !loadError && filtered.length === 0 && (
+          <p className="label">No products match that combination yet.</p>
+        )}
         <div className="pager">
           <span className="active">1</span>
           <span>2</span>

@@ -189,6 +189,34 @@ before reaching for `npm audit fix --force`, since that can jump major
 versions and introduce breaking changes. As of this project's last update,
 it runs Next.js 16.3.5 with 0 known vulnerabilities.
 
+### Product images, prices and descriptions
+
+Everything about a product lives in one row of the `products` table (see
+`supabase/schema.sql`): name, price, category, `description`, `image_url`,
+`gallery_urls` (extra thumbnails), `stock_count`, `materials`,
+`production_time`, and `sort_order` (controls the order on Home/Shop). The
+site reads it all from there via `lib/catalog.js`, and `components/ProductImage.js`
+draws the image (falling back to a gradient if a product has none yet).
+
+**Re-run `supabase/schema.sql` once** after updating to this version. It adds
+the new columns and *updates* the 12 sample products (new names, descriptions,
+prices and images). It's safe to run repeatedly.
+
+**The 12 sample images** in `public/products/` (e.g. `1-1.svg` = product 1's
+main image, `1-2.svg` to `1-4.svg` = its gallery) are generated illustrations,
+placeholders until you have real photos. To use real photos instead:
+
+1. In Supabase, open **Storage -> New bucket**, name it `product-images`, and
+   tick **Public bucket** (or run `supabase/storage.sql`).
+2. Upload your photos, open one, and click **Get URL** to copy its public link.
+3. Open **Table Editor -> products**, click a row, and paste that link into
+   `image_url` (and any extra photos into `gallery_urls`, as a list).
+4. Refresh the shop. No code changes or redeploy needed.
+
+Adding a **new product** is the same idea: add a row in the Table Editor with
+its price, description and image link, and it shows up everywhere (Home, Shop,
+Search, AI match, its own product page).
+
 ### Contact form
 
 "Send message" on `/contact` now sends a real email server-side via

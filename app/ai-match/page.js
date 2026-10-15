@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import PageHeader from "@/components/PageHeader";
+import ProductImage from "@/components/ProductImage";
 import { fetchProducts } from "@/lib/catalog";
 
 const suggestions = [
@@ -84,7 +85,7 @@ export default function AIMatchPage() {
                 <div className="chat-products">
                   {m.products.map((p) => (
                     <div key={p.id} className="chat-product-card" onClick={() => router.push(`/product/${p.id}`)}>
-                      <div className="ph-img" style={{ background: p.gradient }} />
+                      <ProductImage className="ph-img" src={p.imageUrl} gradient={p.gradient} alt={p.name} />
                       <div className="meta">
                         <div className="t">{p.name}</div>
                         <div className="pr">₹{p.price.toLocaleString("en-IN")}</div>

@@ -418,6 +418,13 @@ select.f {
   color: #8a6a00;
 }
 
+/* keep the selected chip readable regardless of its accent colour */
+.strip .chip.active {
+  background: var(--indigo);
+  border-color: var(--indigo);
+  color: #fff;
+}
+
 /* ===== sections ===== */
 .section-h {
   display: flex;
@@ -471,7 +478,8 @@ select.f {
 }
 
 .p-card .ph-img {
-  height: 120px;
+  height: auto;
+  aspect-ratio: 4 / 3;
   border-radius: 0;
 }
 
@@ -664,7 +672,8 @@ select.f {
 }
 
 .pdp-gallery .ph-img.main {
-  height: 340px;
+  height: auto;
+  aspect-ratio: 4 / 3;
   background: linear-gradient(150deg, var(--blue-mid), var(--purple-deep));
   border-radius: 10px;
 }
@@ -675,9 +684,48 @@ select.f {
   margin-top: 8px;
 }
 
-.pdp-thumbs .ph-img {
-  width: 60px;
-  height: 60px;
+.pdp-thumb {
+  width: 72px;
+  height: 54px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+  overflow: hidden;
+  opacity: 0.75;
+}
+
+.pdp-thumb .ph-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+
+.pdp-thumb:hover {
+  opacity: 1;
+}
+
+.pdp-thumb.active {
+  border-color: var(--indigo);
+  opacity: 1;
+}
+
+.pdp-details {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 14px;
+  margin: 0 0 16px;
+  font-size: 11.5px;
+}
+
+.pdp-details dt {
+  color: var(--muted);
+}
+
+.pdp-details dd {
+  margin: 0;
+  color: var(--ink);
 }
 
 .pdp-info .breadcrumb {
@@ -1551,9 +1599,9 @@ select.f {
 }
 
 .chat-product-card .ph-img {
-  height: 68px;
-  border-radius: 0;
-}
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: 0;}
 
 .chat-product-card .meta {
   padding: 7px;
