@@ -13,6 +13,11 @@ export default function HomePage() {
   const [loadError, setLoadError] = useState("");
   const content = activeCategory ? categoryContent[activeCategory] : null;
 
+  // no craft chosen -> the first 4 products; a craft chosen -> that craft's own products
+  const featured = activeCategory
+    ? products.filter((p) => p.category === activeCategory).slice(0, 4)
+    : products.slice(0, 4);
+
   useEffect(() => {
     fetchProducts().then((result) => {
       if (result.success) setProducts(result.products);
@@ -54,7 +59,7 @@ export default function HomePage() {
           <button
             key={cat}
             className={`chip${activeCategory === cat ? " active" : ""}`}
-            onClick={() => setActiveCategory(cat)}
+            onClick={() => setActiveCategory((cur) => (cur === cat ? null : cat))}
           >
             {cat}
           </button>
@@ -62,16 +67,24 @@ export default function HomePage() {
       </div>
 
       <div className="section-h">
-        <h2>Featured products</h2>
-        <Link href="/shop" className="see-all">
+        <h2>{activeCategory ? `Featured in ${activeCategory}` : "Featured products"}</h2>
+        <Link
+          href={activeCategory ? `/shop?category=${encodeURIComponent(activeCategory)}` : "/shop"}
+          className="see-all"
+        >
           See all →
         </Link>
       </div>
       <div className="card-grid">
-        {products.slice(0, 4).map((p) => (
+        {featured.map((p) => (
           <ProductCard key={p.id} product={p} />
         ))}
       </div>
+      {activeCategory && featured.length === 0 && products.length > 0 && (
+        <p className="label" style={{ padding: "0 22px 22px" }}>
+          No {activeCategory} products yet — check back soon.
+        </p>
+      )}
       {loadError && (
         <p className="label" style={{ color: "#B3261E", padding: "0 22px 22px" }}>
           Couldn&apos;t load products: {loadError}

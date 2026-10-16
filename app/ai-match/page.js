@@ -5,17 +5,14 @@ import { useRouter } from "next/navigation";
 import PageHeader from "@/components/PageHeader";
 import ProductImage from "@/components/ProductImage";
 import { fetchProducts } from "@/lib/catalog";
+import { matchProducts } from "@/lib/matcher";
 
 const suggestions = [
   "Housewarming gift under ₹2000, earthy tones",
   "Something in crochet for a birthday",
   "Pottery for a new apartment",
+  "A necklace between ₹1000 and ₹1500",
 ];
-
-function pickRandomProducts(pool, n) {
-  const shuffled = [...pool].sort(() => Math.random() - 0.5);
-  return shuffled.slice(0, n);
-}
 
 export default function AIMatchPage() {
   const router = useRouter();
@@ -51,13 +48,13 @@ export default function AIMatchPage() {
     scrollToBottom();
 
     setTimeout(() => {
-      const picks = pickRandomProducts(products, 3);
+      const match = matchProducts(value, products);
       setMessages((m) => [
         ...m,
         {
           role: "bot",
-          text: `Here are a few pieces from our catalogue that match "${value}":`,
-          products: picks,
+          text: match.summary,
+          products: match.products,
         },
       ]);
       setTyping(false);

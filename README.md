@@ -217,6 +217,18 @@ Adding a **new product** is the same idea: add a row in the Table Editor with
 its price, description and image link, and it shows up everywhere (Home, Shop,
 Search, AI match, its own product page).
 
+### How the AI chat and search find products
+
+`lib/matcher.js` turns a request like "housewarming gift under ₹2000, earthy tones" into
+products from the catalogue. It is rule-based matching, **not a language model**. It reads
+the real product rows (name, category, description, materials, price) and understands:
+a craft (pottery, crochet...), an item (mug, necklace, planter...), a budget ("under 2000",
+"between 1000 and 1500", "2k"), an occasion (housewarming, birthday...) and "cheap/affordable".
+It never invents products, and when nothing matches it says so and shows the cheapest
+pieces instead of pretending. The chat (`/ai-match`) and the header search box (`/search?q=`)
+both use it, so they always agree. To teach it new words (a new craft, a new occasion), edit
+the lists at the top of `lib/matcher.js`.
+
 ### Contact form
 
 "Send message" on `/contact` now sends a real email server-side via
