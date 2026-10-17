@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import PageHeader from "@/components/PageHeader";
 import ProductCard from "@/components/ProductCard";
+import DevCatalogNotice from "@/components/DevCatalogNotice";
 import { categories } from "@/lib/data";
 import { fetchProducts } from "@/lib/catalog";
 
@@ -127,6 +128,8 @@ export default function ShopPage() {
             </select>
           </label>
         </div>
+
+        <DevCatalogNotice products={products} loading={loading} />
 
         <div className="plp-grid">
           {visible.map((p) => (

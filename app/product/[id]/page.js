@@ -1,4 +1,5 @@
 import { fetchProduct, fetchProducts } from "@/lib/catalog";
+import { relatedProducts } from "@/lib/related";
 import ProductPageClient from "./ProductPageClient";
 
 export async function generateMetadata({ params }) {
@@ -21,7 +22,7 @@ export default async function ProductPage({ params }) {
 
   const product = productResult.product;
   const allProducts = productsResult.success ? productsResult.products : [];
-  const related = allProducts.filter((p) => p.id !== product.id).slice(0, 4);
+  const related = relatedProducts(product, allProducts, 4);
 
   return <ProductPageClient product={product} related={related} />;
 }

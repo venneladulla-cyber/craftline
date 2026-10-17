@@ -202,6 +202,14 @@ draws the image (falling back to a gradient if a product has none yet).
 the new columns and *updates* the 12 sample products (new names, descriptions,
 prices and images). It's safe to run repeatedly.
 
+**The Crochet products use real photos.** The 17 Crochet products (ids 6 and 12-27) use your own photos,
+converted to 1200x900 JPEGs in `public/products/` (e.g. `13-1.jpg` is product 13's main photo,
+`13-2.jpg` its second photo). Their **prices, stock and descriptions are placeholders**; edit them
+in Supabase's Table Editor (`products` table) or in `supabase/schema.sql` before re-running it.
+`materials` and `production_time` are blank for these, so those lines simply don't show on the
+product page until you fill them in. To add or replace a photo, save it as a 4:3 JPEG named
+`{product id}-1.jpg` (main) or `{product id}-2.jpg` (extra), and list the extra ones in `gallery_urls`.
+
 **The 12 sample images** in `public/products/` (e.g. `1-1.svg` = product 1's
 main image, `1-2.svg` to `1-4.svg` = its gallery) are generated illustrations,
 placeholders until you have real photos. To use real photos instead:
@@ -228,6 +236,26 @@ It never invents products, and when nothing matches it says so and shows the che
 pieces instead of pretending. The chat (`/ai-match`) and the header search box (`/search?q=`)
 both use it, so they always agree. To teach it new words (a new craft, a new occasion), edit
 the lists at the top of `lib/matcher.js`.
+
+### "My products aren't showing" — check this first
+
+Open **http://localhost:3000/api/diagnose** while `npm run dev` is running. It reads your real database and
+tells you in plain English whether it is up to date, e.g. *"Your database is OUT OF DATE: it has 12 products
+(2 Crochet...), but the latest schema.sql creates 27..."*. The quickest fix is to paste `supabase/crochet-products.sql` into the Supabase SQL Editor and click Run: it only updates the
+17 Crochet products, never deletes anything, and is safe to run again. (The full `supabase/schema.sql` also works, but because it
+contains `drop policy` lines Supabase may show a "destructive operation" warning: click **Run this query**; if you cancel it,
+nothing runs.) Then hard-refresh the shop (Ctrl+Shift+R). If it reports a
+different problem (missing table, missing keys) it says so. While running locally, the Shop page also shows a yellow "Developer note" when your database has fewer products than this
+version expects (it never appears in a production build). Delete `app/api/diagnose/route.js` before launch.
+If a product's photo file is missing, the shop shows its gradient instead of a broken image.
+
+### What "You may also like" shows
+
+`lib/related.js` picks the four products under "You may also like" on each product page: first other pieces from
+the **same craft**, nearest in price first, so a crochet piece suggests other crochet pieces. Only when a craft has
+fewer than four others (e.g. pottery has two) does it fill the rest from closely related crafts (pottery falls back to
+home decor and woodwork). It never suggests the product you are already viewing. To change which crafts count as
+related, edit the `RELATED_CRAFTS` list at the top of that file.
 
 ### Contact form
 
