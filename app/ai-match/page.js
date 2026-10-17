@@ -1,26 +1,30 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
 import ProductImage from "@/components/ProductImage";
 import { fetchProducts } from "@/lib/catalog";
-import { matchProducts } from "@/lib/matcher";
+import { matchProducts, smallTalk } from "@/lib/matcher";
 
+// Starter ideas, written for what the shop actually sells. Edit freely.
 const suggestions = [
-  "Housewarming gift under ₹2000, earthy tones",
-  "Something in crochet for a birthday",
-  "Pottery for a new apartment",
-  "A necklace between ₹1000 and ₹1500",
+  "A keychain under ₹300",
+  "Cute soft toy for a gift",
+  "Something blue",
+  "Coasters for my desk",
+  "Birthday gift under ₹500",
 ];
 
+const SHOWN = 6; // product cards per answer; if more match, a "See all" link appears
+
 export default function AIMatchPage() {
-  const router = useRouter();
   const [products, setProducts] = useState([]);
+  const [loadError, setLoadError] = useState("");
   const [messages, setMessages] = useState([
     {
       role: "bot",
-      text: "Hi! Tell me what you're looking for — a budget, an occasion, or a style — and I'll pull matching products from our catalogue.",
+      text: "Hi! Tell me what you're looking for, like a product (keychain, pouch, octopus), a colour, a budget or an idea (\"a gift for a kid\"), and I'll find it in the shop.",
     },
   ]);
   const [input, setInput] = useState("");
@@ -30,6 +34,7 @@ export default function AIMatchPage() {
   useEffect(() => {
     fetchProducts().then((result) => {
       if (result.success) setProducts(result.products);
+      else setLoadError(result.error);
     });
   }, []);
 
@@ -37,6 +42,22 @@ export default function AIMatchPage() {
     requestAnimationFrame(() => {
       if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     });
+  }
+
+  function answer(value) {
+    if (loadError) {
+      return { text: `I couldn't reach the shop's catalogue just now (${loadError}). Please try again in a moment.` };
+    }
+    const chat = smallTalk(value);
+    if (chat) return { text: chat };
+
+    const match = matchProducts(value, products, SHOWN);
+    const more = match.matched && match.total > match.products.length;
+    return {
+      text: match.summary,
+      products: match.products,
+      seeAll: more ? { href: `/search?q=${encodeURIComponent(value)}`, total: match.total } : null,
+    };
   }
 
   function sendMessage(text) {
@@ -48,18 +69,10 @@ export default function AIMatchPage() {
     scrollToBottom();
 
     setTimeout(() => {
-      const match = matchProducts(value, products);
-      setMessages((m) => [
-        ...m,
-        {
-          role: "bot",
-          text: match.summary,
-          products: match.products,
-        },
-      ]);
+      setMessages((m) => [...m, { role: "bot", ...answer(value) }]);
       setTyping(false);
       scrollToBottom();
-    }, 700);
+    }, 600);
   }
 
   return (
@@ -69,31 +82,36 @@ export default function AIMatchPage() {
       <div style={{ padding: "18px 22px 0" }}>
         <h1 style={{ fontSize: 17, marginBottom: 4, color: "var(--indigo-dark)" }}>Find something, hands-on</h1>
         <div className="label">
-          Describe a budget, occasion, or style — matches are pulled from products actually in the catalogue.
+          Type what you&apos;re after. Everything I show comes from products actually in the shop.
         </div>
       </div>
 
       <div className="ai-chat-shell" style={{ marginTop: 14 }}>
-        <div className="ai-chat-messages" ref={scrollRef}>
+        <div className="ai-chat-messages" ref={scrollRef} aria-live="polite">
           {messages.map((m, i) => (
             <div key={i} className={`chat-bubble ${m.role}`}>
               {m.text}
               {m.products && (
                 <div className="chat-products">
                   {m.products.map((p) => (
-                    <div key={p.id} className="chat-product-card" onClick={() => router.push(`/product/${p.id}`)}>
+                    <Link key={p.id} href={`/product/${p.id}`} className="chat-product-card">
                       <ProductImage className="ph-img" src={p.imageUrl} gradient={p.gradient} alt={p.name} />
                       <div className="meta">
                         <div className="t">{p.name}</div>
                         <div className="pr">₹{p.price.toLocaleString("en-IN")}</div>
                       </div>
-                    </div>
+                    </Link>
                   ))}
                 </div>
               )}
+              {m.seeAll && (
+                <Link href={m.seeAll.href} className="chat-see-all">
+                  See all {m.seeAll.total} results →
+                </Link>
+              )}
             </div>
           ))}
-          {typing && <div className="chat-typing">Matching against the catalogue…</div>}
+          {typing && <div className="chat-typing">Searching the shop…</div>}
         </div>
 
         <div className="chat-suggest-row">
@@ -107,12 +125,13 @@ export default function AIMatchPage() {
         <div className="ai-chat-inputrow">
           <input
             className="f"
-            placeholder='e.g. "Housewarming gift under ₹2000, earthy tones"'
+            placeholder='e.g. "a keychain under ₹300" or "soft toy"'
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter") sendMessage();
             }}
+            aria-label="What are you looking for?"
           />
           <button className="btn primary" onClick={() => sendMessage()}>
             Send

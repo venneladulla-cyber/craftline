@@ -224,15 +224,24 @@ Search, AI match, its own product page).
 
 ### How the AI chat and search find products
 
-`lib/matcher.js` turns a request like "housewarming gift under ₹2000, earthy tones" into
-products from the catalogue. It is rule-based matching, **not a language model**. It reads
-the real product rows (name, category, description, materials, price) and understands:
-a craft (pottery, crochet...), an item (mug, necklace, planter...), a budget ("under 2000",
-"between 1000 and 1500", "2k"), an occasion (housewarming, birthday...) and "cheap/affordable".
-It never invents products, and when nothing matches it says so and shows the cheapest
-pieces instead of pretending. The chat (`/ai-match`) and the header search box (`/search?q=`)
-both use it, so they always agree. To teach it new words (a new craft, a new occasion), edit
-the lists at the top of `lib/matcher.js`.
+Open **Ask AI** (the button at the bottom right of every page, or `/ai-match`) and type what you want. The same search
+powers the search box in the header (`/search?q=...`). It lives in `lib/matcher.js`.
+
+It is **rule-based search over your real products, not a language model**. That means it needs no API key, costs
+nothing, is instant, and can never invent a product: everything it shows exists in your `products` table. It reads each
+product's name, craft, description and price, and understands:
+- **product names** in any word order ("pink ruffle coaster" finds exactly that one first)
+- **everyday words** (toy/plushie -> the plush animals, purse/wallet -> pouch, rabbit -> bunny, "key ring" -> keychain)
+- **colours as families** (blue also finds navy, teal and mint)
+- **small typos** ("keychian", "octupus"): it tells the shopper what it searched for instead
+- **budgets** ("under 300", "between 400 and 600", "2k"), **crafts**, **occasions** (birthday...), "cheap"
+- **small talk** ("hi", "thanks", "help") and "show all"
+
+Because the words come from the catalogue itself, **a new product is searchable the moment you add it**: its name and
+description are the search words. To teach it new everyday words (say "tote" should also find "bag"), add a line to the
+`ALIASES` list at the top of `lib/matcher.js`. When nothing matches it says so honestly and shows the cheapest pieces.
+If you later want true free-form understanding ("something cozy for a toddler's room"), that needs a real language
+model behind it; the answer would still be limited to products in your table.
 
 ### "My products aren't showing" — check this first
 

@@ -1625,6 +1625,13 @@ select.f {
   overflow: hidden;
   background: var(--paper);
   cursor: pointer;
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.chat-product-card:hover {
+  border-color: var(--indigo);
 }
 
 .chat-product-card .ph-img {
@@ -1748,4 +1755,17 @@ select.f {
   .plp-grid {
     grid-template-columns: repeat(3, 1fr);
   }
+}
+
+.chat-see-all {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--clay);
+  text-decoration: none;
+}
+
+.chat-see-all:hover {
+  text-decoration: underline;
 }
