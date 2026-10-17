@@ -7,9 +7,8 @@ import DevCatalogNotice from "@/components/DevCatalogNotice";
 import { categories } from "@/lib/data";
 import { fetchProducts } from "@/lib/catalog";
 
-// Products per page. 12 products / 4 = 3 pages. Raise this (e.g. to 8 or 12) as the catalogue grows;
-// the page numbers adjust themselves.
-const PAGE_SIZE = 4;
+// Products per page. 28 products / 12 = 3 pages. Lower or raise it as you like; the page numbers adjust themselves.
+const PAGE_SIZE = 12;
 
 const SORT_OPTIONS = [
   { value: "recommended", label: "Recommended" },

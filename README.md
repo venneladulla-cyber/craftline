@@ -198,28 +198,25 @@ Everything about a product lives in one row of the `products` table (see
 site reads it all from there via `lib/catalog.js`, and `components/ProductImage.js`
 draws the image (falling back to a gradient if a product has none yet).
 
-**Re-run `supabase/schema.sql` once** after updating to this version. It adds
-the new columns and *updates* the 12 sample products (new names, descriptions,
-prices and images). It's safe to run repeatedly.
+**First-time setup** runs `supabase/schema.sql` once (it creates every table and the starting products). **Later updates to the
+products** use the small `supabase/update-products.sql` instead (see below), so you don't have to re-run the whole schema.
 
-**The Crochet products use real photos.** The 17 Crochet products (ids 6 and 12-27) use your own photos,
-converted to 1200x900 JPEGs in `public/products/` (e.g. `13-1.jpg` is product 13's main photo,
-`13-2.jpg` its second photo). Their **prices, stock and descriptions are placeholders**; edit them
-in Supabase's Table Editor (`products` table) or in `supabase/schema.sql` before re-running it.
-`materials` and `production_time` are blank for these, so those lines simply don't show on the
-product page until you fill them in. To add or replace a photo, save it as a 4:3 JPEG named
-`{product id}-1.jpg` (main) or `{product id}-2.jpg` (extra), and list the extra ones in `gallery_urls`.
+**What's in the shop right now.** There are 28 products, one photo file each in `public/products/` (`{id}-1.jpg`):
+- **Crochet: 18 real products**, one for each photo you uploaded (ids 6 and 12-28). Their **prices and stock are
+  placeholders**; `materials` and `production_time` are blank, so those lines just don't show until you fill them in.
+- **Pottery, Weaving, Woodwork, Jewelry, Home Decor: 2 PLACEHOLDER products each**, named "Pottery Piece 1" etc. They
+  reuse some crochet photos until you have real pictures, and say "Placeholder product" in their description.
+  Their photo files are `1-1.jpg` and `7-1.jpg` (Pottery), `2-1.jpg` and `8-1.jpg` (Weaving), `3-1.jpg` and `9-1.jpg`
+  (Woodwork), `4-1.jpg` and `10-1.jpg` (Jewelry), `5-1.jpg` and `11-1.jpg` (Home Decor).
 
-**The 12 sample images** in `public/products/` (e.g. `1-1.svg` = product 1's
-main image, `1-2.svg` to `1-4.svg` = its gallery) are generated illustrations,
-placeholders until you have real photos. To use real photos instead:
+**To swap in a real picture later:** save the new photo (landscape 4:3 looks best, around 1200x900) over the file with
+the same name, e.g. replace `public/products/1-1.jpg`, then hard-refresh. No database change needed. Rename the product and
+set its real price/description in Supabase's Table Editor (`products` table). Send the photos to Claude to have them
+converted to the right size the same way as the crochet ones.
 
-1. In Supabase, open **Storage -> New bucket**, name it `product-images`, and
-   tick **Public bucket** (or run `supabase/storage.sql`).
-2. Upload your photos, open one, and click **Get URL** to copy its public link.
-3. Open **Table Editor -> products**, click a row, and paste that link into
-   `image_url` (and any extra photos into `gallery_urls`, as a list).
-4. Refresh the shop. No code changes or redeploy needed.
+**To bring an existing database up to date:** paste `supabase/update-products.sql` into the Supabase SQL Editor and Run. It
+replaces the old illustrated products with the list above, is safe to run again, and never touches products you added
+yourself, orders, addresses or wishlists.
 
 Adding a **new product** is the same idea: add a row in the Table Editor with
 its price, description and image link, and it shows up everywhere (Home, Shop,
@@ -241,7 +238,7 @@ the lists at the top of `lib/matcher.js`.
 
 Open **http://localhost:3000/api/diagnose** while `npm run dev` is running. It reads your real database and
 tells you in plain English whether it is up to date, e.g. *"Your database is OUT OF DATE: it has 12 products
-(2 Crochet...), but the latest schema.sql creates 27..."*. The quickest fix is to paste `supabase/crochet-products.sql` into the Supabase SQL Editor and click Run: it only updates the
+(2 Crochet...), but the latest schema.sql creates 27..."*. The quickest fix is to paste `supabase/update-products.sql` into the Supabase SQL Editor and click Run: it only updates the
 17 Crochet products, never deletes anything, and is safe to run again. (The full `supabase/schema.sql` also works, but because it
 contains `drop policy` lines Supabase may show a "destructive operation" warning: click **Run this query**; if you cancel it,
 nothing runs.) Then hard-refresh the shop (Ctrl+Shift+R). If it reports a

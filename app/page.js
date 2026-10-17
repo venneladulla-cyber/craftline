@@ -13,9 +13,9 @@ export default function HomePage() {
   const [loadError, setLoadError] = useState("");
   const content = activeCategory ? categoryContent[activeCategory] : null;
 
-  // no craft chosen -> the first 4 products; a craft chosen -> that craft's own products
+  // no craft chosen -> the first 4 products; a craft chosen -> ALL of that craft's products
   const featured = activeCategory
-    ? products.filter((p) => p.category === activeCategory).slice(0, 4)
+    ? products.filter((p) => p.category === activeCategory)
     : products.slice(0, 4);
 
   useEffect(() => {

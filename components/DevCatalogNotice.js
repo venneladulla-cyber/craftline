@@ -4,7 +4,7 @@ import { EXPECTED_CATALOG } from "@/lib/expected-catalog";
 
 /**
  * Shows a yellow note ONLY while running locally (npm run dev), and only when the database has fewer
- * products than the code expects, which almost always means supabase/crochet-products.sql (or schema.sql)
+ * products than the code expects, which almost always means supabase/update-products.sql (or schema.sql)
  * hasn't been run in the Supabase project this app reads. It never appears in a production build.
  */
 export default function DevCatalogNotice({ products, loading }) {
@@ -29,7 +29,7 @@ export default function DevCatalogNotice({ products, loading }) {
     >
       <b>Developer note (only shown on localhost):</b> your database has {products.length} products ({crochet} Crochet), but
       this version of the site expects {EXPECTED_CATALOG.products} ({EXPECTED_CATALOG.crochet} Crochet). Open Supabase → SQL Editor, paste
-      the whole of <code>supabase/crochet-products.sql</code>, click Run, then hard-refresh this page (Ctrl+Shift+R). Make sure
+      the whole of <code>supabase/update-products.sql</code>, click Run, then hard-refresh this page (Ctrl+Shift+R). Make sure
       you do it in the Supabase project this app reads (see <code>/api/diagnose</code> → connectedTo).
     </div>
   );

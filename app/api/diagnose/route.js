@@ -53,7 +53,7 @@ export async function GET() {
       ? "Your database is up to date with the latest schema.sql."
       : `Your database is OUT OF DATE: it has ${data.length} products (${crochet.length} Crochet, ${crochetPhotos.length} with photos), ` +
         `but the latest schema.sql creates ${EXPECTED.products} (${EXPECTED.crochet} Crochet with photos). ` +
-        "Fix: in the Supabase SQL Editor, run supabase/crochet-products.sql (quickest; only touches the Crochet products) or the full supabase/schema.sql, then hard-refresh the shop.",
+        "Fix: in the Supabase SQL Editor, run supabase/update-products.sql (quickest; only touches the Crochet products) or the full supabase/schema.sql, then hard-refresh the shop.",
     database: { products: data.length, crochet: crochet.length, crochetWithPhotos: crochetPhotos.length },
     expectedAfterLatestSchema: EXPECTED,
     crochetProducts: crochet
