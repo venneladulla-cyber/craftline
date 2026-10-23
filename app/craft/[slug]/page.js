@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import PageHeader from "@/components/PageHeader";
+import CraftCover from "@/components/CraftCover";
 import { categoryContent, craftDetailData, categoryFromSlug, categorySlug, categories } from "@/lib/data";
 
 export function generateStaticParams() {
@@ -32,7 +33,7 @@ export default async function CraftDetailPage({ params }) {
         ]}
       />
       <div className="craft-hero">
-        <div className="ph-img" style={{ background: cat.gradient }} />
+        <CraftCover category={name} gradient={cat.gradient} />
         <div className="cap">
           <div className="label">Understand the Craft</div>
           <h1>{name}</h1>

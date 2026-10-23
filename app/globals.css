@@ -1769,3 +1769,38 @@ select.f {
 .chat-see-all:hover {
   text-decoration: underline;
 }
+
+/* ===== craft covers: a mosaic of a craft's own product photos instead of a colour box ===== */
+.craft-mosaic {
+  display: grid;
+  gap: 2px;
+  overflow: hidden;
+  background: var(--paper);
+}
+
+.craft-mosaic.grid {
+  aspect-ratio: 16 / 10;
+}
+
+.craft-mosaic.grid.n1 { grid-template-columns: 1fr; }
+.craft-mosaic.grid.n2 { grid-template-columns: 1fr 1fr; }
+.craft-mosaic.grid.n3,
+.craft-mosaic.grid.n4 { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+.craft-mosaic.grid.n3 .mosaic-cell:first-child { grid-row: 1 / span 2; }
+
+.craft-mosaic.strip {
+  height: 220px;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+}
+
+.craft-mosaic .mosaic-cell {
+  min-width: 0;
+  min-height: 0;
+  border-radius: 0;
+}
+
+@media (max-width: 560px) {
+  /* on phones the banner shows two photos instead of four thin slivers */
+  .craft-mosaic.strip .mosaic-cell:nth-child(n + 3) { display: none; }
+}

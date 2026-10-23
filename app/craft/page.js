@@ -1,6 +1,5 @@
-import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
-import { categories, categoryContent, categorySlug } from "@/lib/data";
+import CraftCards from "./CraftCards";
 
 export const metadata = { title: "Understand the Craft — Craftline" };
 
@@ -20,25 +19,7 @@ export default function CraftHubPage() {
         </p>
       </div>
 
-      <div className="card-grid cols-3">
-        {categories.map((name) => {
-          const cat = categoryContent[name];
-          return (
-            <Link key={name} href={`/craft/${categorySlug(name)}`} className="p-card">
-              <div className="ph-img" style={{ height: 110, background: cat.gradient }} />
-              <div className="meta">
-                <div className="t">{name}</div>
-                <div className="s" style={{ marginTop: 4, lineHeight: 1.6 }}>
-                  {cat.desc}
-                </div>
-                <div style={{ marginTop: 8, fontSize: 11, color: "var(--clay)", fontWeight: 600 }}>
-                  Learn the craft →
-                </div>
-              </div>
-            </Link>
-          );
-        })}
-      </div>
+      <CraftCards />
     </div>
   );
 }
