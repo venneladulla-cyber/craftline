@@ -57,7 +57,7 @@ export default function SearchResults() {
       )}
       {!loading && !loadError && q && results.length === 0 && (
         <p className="label" style={{ padding: "0 22px 22px", lineHeight: 1.7 }}>
-          Nothing matched that. Try a craft (crochet, pottery, weaving, woodwork, jewelry, home decor), an item
+          Nothing matched that. Try a craft (crochet, pottery, grass weaving, woodwork, Warli art, home decor), an item
           like &ldquo;mug&rdquo; or &ldquo;necklace&rdquo;, or a budget like &ldquo;under ₹1500&rdquo;. Or{" "}
           <Link href="/shop">browse the whole shop</Link>.
         </p>

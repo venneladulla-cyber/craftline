@@ -11,9 +11,9 @@ import { matchProducts, smallTalk } from "@/lib/matcher";
 const suggestions = [
   "A keychain under ₹300",
   "Cute soft toy for a gift",
-  "Something blue",
-  "Coasters for my desk",
-  "Birthday gift under ₹500",
+  "A wooden coffee mug",
+  "A Warli painting",
+  "A grass basket under ₹450",
 ];
 
 const SHOWN = 6; // product cards per answer; if more match, a "See all" link appears
@@ -48,10 +48,12 @@ export default function AIMatchPage() {
     if (loadError) {
       return { text: `I couldn't reach the shop's catalogue just now (${loadError}). Please try again in a moment.` };
     }
-    const chat = smallTalk(value);
-    if (chat) return { text: chat };
-
     const match = matchProducts(value, products, SHOWN);
+    // products win: "good morning" finds the Good Morning mugs. Small talk only answers when nothing matched.
+    if (!match.matched) {
+      const chat = smallTalk(value);
+      if (chat) return { text: chat };
+    }
     const more = match.matched && match.total > match.products.length;
     return {
       text: match.summary,

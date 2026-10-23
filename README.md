@@ -201,21 +201,26 @@ draws the image (falling back to a gradient if a product has none yet).
 **First-time setup** runs `supabase/schema.sql` once (it creates every table and the starting products). **Later updates to the
 products** use the small `supabase/update-products.sql` instead (see below), so you don't have to re-run the whole schema.
 
-**What's in the shop right now.** There are 28 products, one photo file each in `public/products/` (`{id}-1.jpg`):
-- **Crochet: 18 real products**, one for each photo you uploaded (ids 6 and 12-28). Their **prices and stock are
-  placeholders**; `materials` and `production_time` are blank, so those lines just don't show until you fill them in.
-- **Pottery, Weaving, Woodwork, Jewelry, Home Decor: 2 PLACEHOLDER products each**, named "Pottery Piece 1" etc. They
-  reuse some crochet photos until you have real pictures, and say "Placeholder product" in their description.
-  Their photo files are `1-1.jpg` and `7-1.jpg` (Pottery), `2-1.jpg` and `8-1.jpg` (Weaving), `3-1.jpg` and `9-1.jpg`
-  (Woodwork), `4-1.jpg` and `10-1.jpg` (Jewelry), `5-1.jpg` and `11-1.jpg` (Home Decor).
+**What's in the shop right now.** There are 50 products, one photo file each in `public/products/` (`{id}-1.jpg`), and
+every craft has real products:
+- **Crochet** (18), **Pottery** (7: jug, pots, cup, jar) and **Woodwork** (7: mugs, cups, tankards).
+- **Grass Weaving** (6): coiled grass baskets, bowls and a tray. This craft used to be called "Weaving".
+- **Warli Art** (6): Warli-style paintings. This craft used to be called "Jewelry".
+- **Home Decor** (6): framed Madhubani-style paintings.
+- **Prices and stock are placeholders on every product.** `materials` and `production_time` are blank, so those lines
+  just don't show on a product page until you fill them in.
 
-**To swap in a real picture later:** save the new photo (landscape 4:3 looks best, around 1200x900) over the file with
-the same name, e.g. replace `public/products/1-1.jpg`, then hard-refresh. No database change needed. Rename the product and
-set its real price/description in Supabase's Table Editor (`products` table). Send the photos to Claude to have them
-converted to the right size the same way as the crochet ones.
+**Renaming a craft** touches a few places, all in code: the `categories` list and the text for each craft in
+`lib/data.js`, the related-crafts list in `lib/related.js`, and the craft words in `lib/matcher.js`. The product rows
+in Supabase carry the craft name in their `category` column, so change those too (the SQL script does it for the
+current names). Craft page addresses follow the name (`/craft/grass-weaving`, `/craft/warli-art`).
+
+**To swap in a different picture later:** save the new photo over the file with the same name, e.g. replace
+`public/products/4-1.jpg`, then hard-refresh. No database change needed. Landscape 4:3 (around 1200x900) looks best; any
+other shape is fitted onto a soft background. Send photos to Claude to have them converted the same way as these.
 
 **To bring an existing database up to date:** paste `supabase/update-products.sql` into the Supabase SQL Editor and Run. It
-replaces the old illustrated products with the list above, is safe to run again, and never touches products you added
+replaces the earlier placeholder products with the list above, is safe to run again, and never touches products you added
 yourself, orders, addresses or wishlists.
 
 Adding a **new product** is the same idea: add a row in the Table Editor with
