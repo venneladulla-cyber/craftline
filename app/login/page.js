@@ -54,7 +54,7 @@ export default function LoginPage() {
         <div className="auth-card">
           <div className="auth-brand">
             <div style={{ fontFamily: "var(--font-fraunces)", fontWeight: 600, fontSize: 18, color: "var(--indigo-dark)" }}>
-              CRAFTLINE
+              CRAFTLINE HAVEN
             </div>
             <div className="s">Handmade goods, with purpose</div>
           </div>

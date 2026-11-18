@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import PageHeader from "@/components/PageHeader";
 import ProductCard from "@/components/ProductCard";
 import DevCatalogNotice from "@/components/DevCatalogNotice";
-import { categories } from "@/lib/data";
+import { categories, categorySlug } from "@/lib/data";
 import { fetchProducts } from "@/lib/catalog";
 
 // Products per page. 28 products / 12 = 3 pages. Lower or raise it as you like; the page numbers adjust themselves.
@@ -105,7 +105,7 @@ export default function ShopPage() {
         {categories.map((cat) => (
           <button
             key={cat}
-            className={`chip${selected.includes(cat) ? " active" : ""}`}
+            className={`chip craft-chip chip-${categorySlug(cat)}${selected.includes(cat) ? " active" : ""}`}
             onClick={() => toggleCategory(cat)}
           >
             {cat}

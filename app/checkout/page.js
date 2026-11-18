@@ -91,7 +91,7 @@ export default function CheckoutPage() {
 
   const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
   const shipping = cart.length ? 100 : 0;
-  const impact = Math.round(subtotal * 0.05);
+  const impact = Math.round(subtotal * 0.15);
   const total = subtotal + shipping + impact;
 
   function validateShipping() {

@@ -58,7 +58,7 @@ export default function Header() {
     <>
       <div className="top-brand-bar">
         <Link href="/" className="brand">
-          CRAFTLINE
+          CRAFTLINE HAVEN
         </Link>
         <div className="top-icons">
           <button className="icon-btn" onClick={handleIconClick} title="Search" aria-label="Search">

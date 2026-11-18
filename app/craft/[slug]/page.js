@@ -41,6 +41,7 @@ export default async function CraftDetailPage({ params }) {
       </div>
       <div className="craft-body">
         <div>
+          <p className="craft-intro">{detail.intro}</p>
           {detail.steps.map((step, i) => (
             <div key={step.t} className="craft-step">
               <div className="num">{i + 1}</div>
@@ -50,6 +51,7 @@ export default async function CraftDetailPage({ params }) {
               </div>
             </div>
           ))}
+          {detail.note && <div className="craft-note">Note: {detail.note}</div>}
           <div className="box" style={{ padding: 14, marginTop: 10 }}>
             <span className="label">Embedded short video placeholder</span>
           </div>
@@ -61,10 +63,7 @@ export default async function CraftDetailPage({ params }) {
           <div className="box">
             <b>Common materials:</b> {detail.materials}
           </div>
-          <div className="box">
-            <b>Artisans practicing this craft:</b> {detail.artisanCount} on Craftline
-          </div>
-          <Link href="/shop" className="btn primary block">
+          <Link href={`/shop?category=${encodeURIComponent(name)}`} className="btn primary block">
             Shop {name.toLowerCase()} products
           </Link>
         </div>

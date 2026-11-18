@@ -4,7 +4,7 @@ export default function Footer() {
   return (
     <footer className="site-footer" style={{ gridTemplateColumns: "1fr auto" }}>
       <div>
-        <b>Craftline</b>
+        <b>Craftline Haven</b>
         <br />
         AI-assisted, socially driven marketplace for handmade goods.
       </div>

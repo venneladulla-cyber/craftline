@@ -6,7 +6,7 @@ import { CartProvider } from "@/lib/cart-context";
 import { AuthProvider } from "@/lib/auth-context";
 
 export const metadata = {
-  title: "Craftline — Handmade goods, and the hands that made them",
+  title: "Craftline Haven — Handmade goods, and the hands that made them",
   description:
     "An AI-assisted, socially driven marketplace connecting independent artisans with customers, with every purchase supporting a chosen cause.",
 };

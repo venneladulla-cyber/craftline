@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { craftTheme, craftIcon } from "@/lib/craft-theme";
 import { useRouter } from "next/navigation";
 import PageHeader from "@/components/PageHeader";
 import ProductCard from "@/components/ProductCard";
@@ -174,10 +175,21 @@ export default function ProductPageClient({ product, related }) {
             checkout.
           </div>
 
-          <Link href={`/craft/${categorySlug(product.category)}`} className="craft-panel">
-            <div className="ph-img" />
+          <Link
+            href={`/craft/${categorySlug(product.category)}`}
+            className="craft-panel"
+            style={craftTheme[categorySlug(product.category)] && {
+              background: craftTheme[categorySlug(product.category)].bg,
+              borderColor: craftTheme[categorySlug(product.category)].bd,
+            }}
+          >
+            <div
+              className="craft-panel-img"
+              style={{ backgroundImage: `url(${craftIcon(categorySlug(product.category))})` }}
+              aria-hidden="true"
+            />
             <div>
-              <div className="t">Understand the Craft: {product.category}</div>
+              <div className="t" style={craftTheme[categorySlug(product.category)] && { color: craftTheme[categorySlug(product.category)].fg }}>Understand the Craft: {product.category}</div>
               <div className="s">
                 Learn about the materials, technique, and time that go into pieces like this one. Includes process steps and what to look for.</div>
             </div>

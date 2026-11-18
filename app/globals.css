@@ -405,25 +405,6 @@ select.f {
   color: #fff;
 }
 
-.strip .chip:nth-child(1) {
-  border-color: var(--clay);
-  color: var(--clay);
-}
-.strip .chip:nth-child(3) {
-  border-color: var(--sage);
-  color: var(--sage);
-}
-.strip .chip:nth-child(5) {
-  border-color: var(--gold);
-  color: #8a6a00;
-}
-
-/* keep the selected chip readable regardless of its accent colour */
-.strip .chip.active {
-  background: var(--indigo);
-  border-color: var(--indigo);
-  color: #fff;
-}
 
 /* ===== sections ===== */
 .section-h {
@@ -546,7 +527,7 @@ select.f {
   border: 1px solid var(--line-strong);
   border-radius: 10px;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   background: var(--indigo-dark);
   overflow: hidden;
   cursor: pointer;
@@ -1214,13 +1195,25 @@ select.f {
 }
 
 .craft-hero .cap {
-  padding: 18px 22px;
+  padding: 14px 22px 0;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.craft-hero .cap .label {
+  font-size: 15px;
 }
 
 .craft-hero h1 {
-  font-size: 20px;
-  margin: 0 0 6px;
+  font-size: 22px;
+  margin: 0;
   color: var(--indigo-dark);
+}
+
+.craft-hero + .craft-body {
+  padding-top: 8px;
 }
 
 .craft-body {
@@ -1803,4 +1796,98 @@ select.f {
 @media (max-width: 560px) {
   /* on phones the banner shows two photos instead of four thin slivers */
   .craft-mosaic.strip .mosaic-cell:nth-child(n + 3) { display: none; }
+}
+
+/* ===== Craftline logo lockup (About / home hero) ===== */
+.logo-hero {
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(120deg, var(--tint-blue), var(--panel-tint));
+}
+.logo-lockup { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.logo-word { font-family: var(--font-fraunces), serif; font-weight: 600; font-size: 40px; letter-spacing: 0.12em; color: var(--indigo-dark); }
+.logo-tag { font-size: 14px; color: var(--ink-soft, #555); }
+.about-cta { display: flex; justify-content: center; padding: 8px 22px 22px; }
+
+/* ===== craft chips: icon + own background colour ===== */
+.craft-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 15px 5px 6px;
+  font-weight: 600;
+}
+.craft-chip::before {
+  content: "";
+  width: 36px;
+  height: 28px;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+  flex: none;
+}
+.craft-chip.chip-crochet { background: #F3DDF0; border-color: #B98BB5; color: #5B2A57; }
+.craft-chip.chip-crochet::before { background-image: url("/crafts/crochet.png"); }
+.craft-chip.chip-pottery { background: #FBE8CF; border-color: #D9A25F; color: #6B4112; }
+.craft-chip.chip-pottery::before { background-image: url("/crafts/pottery.png"); }
+.craft-chip.chip-grass-weaving { background: #E3EDD6; border-color: #8DAA6A; color: #3F5A22; }
+.craft-chip.chip-grass-weaving::before { background-image: url("/crafts/grass-weaving.png"); }
+.craft-chip.chip-woodwork { background: #F8D9B8; border-color: #D08A4C; color: #6B3A12; }
+.craft-chip.chip-woodwork::before { background-image: url("/crafts/woodwork.png"); }
+.craft-chip.chip-warli-art { background: #FCEBB5; border-color: #E0B53A; color: #6B5000; }
+.craft-chip.chip-warli-art::before { background-image: url("/crafts/warli-art.png"); }
+.craft-chip.chip-home-decor { background: #F9D9CF; border-color: #D88C78; color: #6B2E1E; }
+.craft-chip.chip-home-decor::before { background-image: url("/crafts/home-decor.png"); }
+.craft-chip.active { border-width: 2px; box-shadow: 0 0 0 2px rgba(31, 42, 92, 0.25); }
+.craft-chip.chip-crochet.active { border-color: #5B2A57; }
+.craft-chip.chip-pottery.active { border-color: #6B4112; }
+.craft-chip.chip-grass-weaving.active { border-color: #3F5A22; }
+.craft-chip.chip-woodwork.active { border-color: #6B3A12; }
+.craft-chip.chip-warli-art.active { border-color: #6B5000; }
+.craft-chip.chip-home-decor.active { border-color: #6B2E1E; }
+
+/* ===== product page: craft panel image ===== */
+.craft-panel-img {
+  width: 120px;
+  height: 90px;
+  flex: none;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.55) center / contain no-repeat;
+}
+
+/* ===== impact: contribution by craft (logo + progress bar) ===== */
+.craft-progress { margin: 0 22px 8px; display: grid; gap: 12px; }
+.cp-row { display: flex; align-items: center; gap: 14px; border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; }
+.cp-logo { width: 74px; height: 56px; flex: none; background: center / contain no-repeat; }
+.cp-main { flex: 1; min-width: 0; }
+.cp-top { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; margin-bottom: 6px; }
+.cp-name { font-weight: 600; }
+.cp-amt { font-weight: 600; }
+.cp-pct { color: var(--muted); font-weight: 400; }
+.cp-track { height: 10px; border-radius: 6px; background: #ece9f5; overflow: hidden; }
+.cp-fill { height: 100%; border-radius: 6px; }
+.cp-sub { font-size: 11px; color: var(--muted); margin-top: 5px; }
+@media (max-width: 560px) { .cp-logo { width: 52px; height: 40px; } .craft-panel-img { width: 84px; height: 66px; } }
+
+.craft-intro { font-size: 14px; line-height: 1.7; color: var(--ink, #222); margin: 0 0 14px; }
+.craft-note { font-size: 12px; color: var(--muted); border-left: 3px solid var(--gold); padding: 6px 10px; margin: 10px 0; }
+
+/* ===== warm Craftline Haven theme: top bar, page background, footer ===== */
+body {
+  background:
+    radial-gradient(900px 500px at 8% 12%, rgba(169, 96, 47, 0.16), transparent 60%),
+    radial-gradient(900px 500px at 94% 40%, rgba(107, 142, 78, 0.16), transparent 60%),
+    linear-gradient(180deg, #fbefe0 0%, #f6e4cc 100%);
+  background-attachment: fixed;
+}
+.top-brand-bar {
+  background: linear-gradient(100deg, #4a2c17 0%, #7a4524 55%, #a9602f 100%);
+  border-bottom: 3px solid #f4d58d;
+}
+.site-footer {
+  background: linear-gradient(100deg, #4a2c17 0%, #7a4524 60%, #a9602f 100%);
+  border-top: 3px solid #f4d58d;
+  color: #f7e6d0;
 }

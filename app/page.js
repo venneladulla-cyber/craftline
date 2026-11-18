@@ -1,116 +1,53 @@
-"use client";
-
-import { useEffect, useState } from "react";
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
-import ProductCard from "@/components/ProductCard";
-import { categories, categoryContent, impactStats } from "@/lib/data";
-import { fetchProducts } from "@/lib/catalog";
+import CraftlineLogo from "@/components/CraftlineLogo";
+
+export const metadata = { title: "Craftline Haven — Handmade goods, and the hands that made them" };
 
 export default function HomePage() {
-  const [activeCategory, setActiveCategory] = useState(null);
-  const [products, setProducts] = useState([]);
-  const [loadError, setLoadError] = useState("");
-  const content = activeCategory ? categoryContent[activeCategory] : null;
-
-  // no craft chosen -> the first 4 products; a craft chosen -> ALL of that craft's products
-  const featured = activeCategory
-    ? products.filter((p) => p.category === activeCategory)
-    : products.slice(0, 4);
-
-  useEffect(() => {
-    fetchProducts().then((result) => {
-      if (result.success) setProducts(result.products);
-      else setLoadError(result.error);
-    });
-  }, []);
-
   return (
     <div className="page-frame">
-      <PageHeader active="/shop" />
-      <section className="hero">
-        <div className="hero-copy">
-          <div className="label">{activeCategory || "Browse by craft"}</div>
-          <h1>{activeCategory ? `The craft of ${activeCategory}` : "Discover handmade goods, and the hands that made them"}</h1>
-          <p>
-            {content
-              ? content.desc
-              : "Shop crochet, pottery and woven crafts from independent artisans — every purchase supports a chosen cause."}
-          </p>
-          <div className="hero-actions">
-            <Link href="/shop" className="btn primary">
-              Shop the marketplace
-            </Link>
-            <Link href="/artisan" className="btn">
-              Meet the artisans
-            </Link>
-          </div>
-        </div>
-        <div
-          className="ph-img hero-img"
-          style={{
-            background: content ? content.gradient : "linear-gradient(150deg, var(--clay) 0%, var(--gold) 45%, var(--sage) 100%)",
-          }}
-        />
+      <PageHeader active="/" />
+
+      <section className="logo-hero">
+        <CraftlineLogo />
       </section>
 
-      <div className="strip">
-        {categories.map((cat) => (
-          <button
-            key={cat}
-            className={`chip${activeCategory === cat ? " active" : ""}`}
-            onClick={() => setActiveCategory((cur) => (cur === cat ? null : cat))}
-          >
-            {cat}
-          </button>
+      <div className="section-h">
+        <h2>What we believe</h2>
+      </div>
+      <div className="card-grid cols-3">
+        {[
+          { bg: "#F3DDF0", bd: "#B98BB5", t: "Visibility for artisans", s: "A shared digital space so independent makers don't need their own storefront to be found." },
+          { bg: "#FBE8CF", bd: "#D9A25F", t: "Craft, not just price", s: "Every product links back to the materials, time, and process behind it." },
+          { bg: "#E3EDD6", bd: "#8DAA6A", t: "Purchases with purpose", s: "A share of every sale goes to a selected charitable cause, tracked openly." },
+        ].map((item) => (
+          <div key={item.t} className="p-card" style={{ cursor: "default", background: item.bg, borderColor: item.bd, borderTop: `4px solid ${item.bd}` }}>
+            <div className="meta" style={{ padding: 16 }}>
+              <div className="t">{item.t}</div>
+              <div className="s" style={{ marginTop: 6, lineHeight: 1.6 }}>
+                {item.s}
+              </div>
+            </div>
+          </div>
         ))}
       </div>
 
-      <div className="section-h">
-        <h2>{activeCategory ? `Featured in ${activeCategory}` : "Featured products"}</h2>
-        <Link
-          href={activeCategory ? `/shop?category=${encodeURIComponent(activeCategory)}` : "/shop"}
-          className="see-all"
-        >
-          See all →
+      <div className="about-cta">
+        <Link href="/shop" className="btn primary">
+          Shop the marketplace
         </Link>
       </div>
-      <div className="card-grid">
-        {featured.map((p) => (
-          <ProductCard key={p.id} product={p} />
-        ))}
-      </div>
-      {activeCategory && featured.length === 0 && products.length > 0 && (
-        <p className="label" style={{ padding: "0 22px 22px" }}>
-          No {activeCategory} products yet — check back soon.
-        </p>
-      )}
-      {loadError && (
-        <p className="label" style={{ color: "#B3261E", padding: "0 22px 22px" }}>
-          Couldn&apos;t load products: {loadError}
-        </p>
-      )}
 
-      <div className="section-h">
-        <h2>Our impact so far</h2>
-        <Link href="/impact" className="see-all">
-          Full report →
+      <div className="box" style={{ margin: 22, border: "1px solid var(--indigo)", borderRadius: 10, padding: 20, display: "flex", gap: 16, alignItems: "center", justifyContent: "space-between", background: "linear-gradient(120deg, var(--tint-blue), var(--panel-tint))" }}>
+        <div>
+          <div style={{ fontSize: 13.5, fontWeight: 600, color: "var(--indigo-dark)" }}>Are you an artisan?</div>
+          <div className="label">Join Craftline and reach customers who care where their purchase comes from.</div>
+        </div>
+        <Link href="/login" className="btn primary">
+          Apply to sell
         </Link>
       </div>
-      <Link href="/impact" className="impact-band">
-        <div className="cell">
-          <div className="num">{impactStats.productsSold.toLocaleString("en-IN")}</div>
-          <div className="lbl">Products sold</div>
-        </div>
-        <div className="cell">
-          <div className="num">{impactStats.artisans}</div>
-          <div className="lbl">Artisans represented</div>
-        </div>
-        <div className="cell">
-          <div className="num">{impactStats.contributed}</div>
-          <div className="lbl">Contributed to cause</div>
-        </div>
-      </Link>
     </div>
   );
 }

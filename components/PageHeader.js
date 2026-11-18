@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 const navItems = [
-  { label: "About Us", href: "/about" },
+  { label: "Home", href: "/" },
   { label: "Shop", href: "/shop" },
   { label: "Understand the Craft", href: "/craft" },
   { label: "Customer Account", href: "/account" },

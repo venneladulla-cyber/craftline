@@ -1,10 +1,11 @@
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
-import { impactStats } from "@/lib/data";
+import ImpactBand from "@/components/ImpactBand";
+import { impactByCraft, impactStats, categorySlug } from "@/lib/data";
+import { craftTheme, craftIcon } from "@/lib/craft-theme";
 
 export const metadata = { title: "Impact — Craftline" };
 
-const contributionBars = [55, 80, 35, 65, 45, 70];
 
 export default function ImpactPage() {
   return (
@@ -22,28 +23,38 @@ export default function ImpactPage() {
         </p>
       </div>
 
-      <div className="impact-band" style={{ margin: "18px 22px", cursor: "default" }}>
-        <div className="cell">
-          <div className="num">{impactStats.productsSold.toLocaleString("en-IN")}</div>
-          <div className="lbl">Products sold</div>
-        </div>
-        <div className="cell">
-          <div className="num">{impactStats.artisans}</div>
-          <div className="lbl">Artisans represented</div>
-        </div>
-        <div className="cell">
-          <div className="num">{impactStats.contributed}</div>
-          <div className="lbl">Contributed to cause</div>
-        </div>
-      </div>
+      <ImpactBand asLink={false} style={{ margin: "18px 22px" }} />
 
       <div className="section-h">
         <h2>Contribution by craft</h2>
       </div>
-      <div className="chart-box" style={{ margin: "0 22px 22px" }}>
-        {contributionBars.map((h, i) => (
-          <div key={i} className="bar" style={{ height: `${h}%` }} />
-        ))}
+      <div className="craft-progress">
+        {impactByCraft.map((c) => {
+          const slug = categorySlug(c.craft);
+          const t = craftTheme[slug];
+          const pct = (c.contributed / impactStats.contributedAmount) * 100;
+          return (
+            <div key={c.craft} className="cp-row">
+              <div className="cp-logo" style={{ backgroundImage: `url(${craftIcon(slug)})` }} aria-hidden="true" />
+              <div className="cp-main">
+                <div className="cp-top">
+                  <span className="cp-name">{c.craft}</span>
+                  <span className="cp-amt">
+                    ₹{c.contributed.toLocaleString("en-IN")} <span className="cp-pct">· {pct.toFixed(1)}%</span>
+                  </span>
+                </div>
+                <div className="cp-track" role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100} aria-label={`${c.craft} share of contribution`}>
+                  <div className="cp-fill" style={{ width: `${pct}%`, background: t.bd }} />
+                </div>
+                <div className="cp-sub">{c.units} sold · ₹{c.sales.toLocaleString("en-IN")} sales</div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <div style={{ margin: "0 22px 22px", fontSize: 12, color: "var(--muted)" }}>
+        15% of sales goes to the cause: ₹{impactStats.totalSales.toLocaleString("en-IN")} in sales across{" "}
+        {impactStats.productsSold} products → ₹{impactStats.contributedAmount.toLocaleString("en-IN")} contributed (the six crafts above add up to this total).
       </div>
 
       <div className="section-h">
@@ -67,7 +78,7 @@ export default function ImpactPage() {
         </div>
         <div className="craft-side">
           <div className="box">
-            <b>This quarter:</b> ₹42,000 contributed
+            <b>This quarter:</b> {impactStats.contributed} contributed
           </div>
           <div className="box">
             <b>Cause partner:</b> Selected charitable organization
